@@ -1,0 +1,17 @@
+[
+  {
+    "id": 1,
+    "priority": 1,
+    "action": {
+      "type": "modifyHeaders",
+      "responseHeaders": [
+        { "header": "Cross-Origin-Opener-Policy", "operation": "set", "value": "same-origin" },
+        { "header": "Cross-Origin-Embedder-Policy", "operation": "set", "value": "require-corp" }
+      ]
+    },
+    "condition": {
+      "urlFilter": "*://www.bilibili.com/*",
+      "resourceTypes": ["main_frame", "sub_frame"]
+    }
+  }
+]

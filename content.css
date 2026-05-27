@@ -1,0 +1,529 @@
+/* B站视频下载器 - iOS 26 液态玻璃风格 */
+
+/* ===== 下载按钮 ===== */
+.bili-download-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  margin-left: 10px;
+
+  /* 实色背景 - B站蓝 */
+  background: linear-gradient(135deg, #00a1d6 0%, #0088cc 100%);
+
+  /* 光泽边框 */
+  border: none;
+  border-radius: 100px;
+
+  /* 内部光泽 + 阴影 */
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    0 2px 8px rgba(0, 161, 214, 0.3);
+
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  cursor: pointer;
+  z-index: 10000;
+  position: relative;
+  transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  overflow: hidden;
+}
+
+/* 按钮内部光泽动画 */
+.bili-download-btn::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.25),
+    transparent
+  );
+  transition: left 0.6s ease;
+}
+
+.bili-download-btn:hover::before {
+  left: 100%;
+}
+
+.bili-download-btn:hover {
+  background: linear-gradient(135deg, #00b5e6 0%, #0099dd 100%);
+  transform: translateY(-2px) scale(1.02);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    0 8px 24px rgba(0, 161, 214, 0.45);
+}
+
+.bili-download-btn:active {
+  transform: translateY(0) scale(0.98);
+  transition-duration: 0.1s;
+}
+
+.bili-download-btn svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.1));
+}
+
+/* ===== 背景遮罩 ===== */
+.bili-download-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  z-index: 100000;
+  animation: overlayFadeIn 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+@keyframes overlayFadeIn {
+  from {
+    opacity: 0;
+    backdrop-filter: blur(0px);
+  }
+  to {
+    opacity: 1;
+    backdrop-filter: blur(8px);
+  }
+}
+
+/* ===== 下载面板 ===== */
+.bili-download-panel {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 100001;
+  min-width: 420px;
+  max-width: 520px;
+  max-height: 80vh;
+  overflow: hidden;
+
+  /* 液态玻璃主体 */
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(40px) saturate(200%) brightness(1.1);
+  -webkit-backdrop-filter: blur(40px) saturate(200%) brightness(1.1);
+
+  /* 圆润边角 */
+  border-radius: 24px;
+
+  /* 多层边框光泽 */
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.2),
+    0 25px 80px rgba(0, 0, 0, 0.15),
+    0 10px 30px rgba(0, 0, 0, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.02);
+
+  animation: panelSlideIn 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+@keyframes panelSlideIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.9) translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1) translateY(0);
+  }
+}
+
+/* 面板顶部高光 */
+.bili-download-panel::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 120px;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.5) 0%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* ===== 面板头部 ===== */
+.bili-download-panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 24px 16px;
+  position: relative;
+  z-index: 2;
+}
+
+.bili-download-panel-header h3 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: #1a1a1a;
+  letter-spacing: -0.3px;
+  text-shadow: 0 1px 2px rgba(255, 255, 255, 0.8);
+}
+
+.bili-download-panel-close {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.06);
+  border: 1px solid rgba(0, 0, 0, 0.04);
+  border-radius: 50%;
+  color: #666;
+  font-size: 18px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  backdrop-filter: blur(10px);
+}
+
+.bili-download-panel-close:hover {
+  background: rgba(0, 0, 0, 0.1);
+  color: #333;
+  transform: scale(1.05);
+}
+
+/* ===== 面板内容 ===== */
+.bili-download-panel-body {
+  padding: 0 24px 24px;
+  position: relative;
+  z-index: 2;
+  overflow-y: auto;
+  max-height: 60vh;
+}
+
+/* 自定义滚动条 */
+.bili-download-panel-body::-webkit-scrollbar {
+  width: 6px;
+}
+
+.bili-download-panel-body::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.bili-download-panel-body::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.15);
+  border-radius: 3px;
+}
+
+.bili-download-panel-body::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 0, 0, 0.25);
+}
+
+/* ===== 视频标题 ===== */
+.bili-download-panel-title {
+  font-size: 14px;
+  color: #444;
+  line-height: 1.6;
+  word-break: break-all;
+  padding: 12px 16px;
+  background: rgba(0, 0, 0, 0.03);
+  border-radius: 14px;
+  border: 1px solid rgba(0, 0, 0, 0.04);
+  margin-bottom: 20px;
+}
+
+/* ===== 分类标题 ===== */
+.bili-download-section-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: #888;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin: 16px 0 10px 4px;
+}
+
+/* ===== 下载选项容器 ===== */
+.bili-download-options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* ===== 下载选项卡片 ===== */
+.bili-download-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+
+  /* 液态玻璃卡片 */
+  background: rgba(255, 255, 255, 0.5);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  box-shadow:
+    0 2px 8px rgba(0, 0, 0, 0.04),
+    inset 0 1px 0 rgba(255, 255, 255, 0.6);
+
+  transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.bili-download-option:hover {
+  background: rgba(255, 255, 255, 0.7);
+  transform: translateY(-1px);
+  box-shadow:
+    0 4px 16px rgba(0, 161, 214, 0.1),
+    0 2px 8px rgba(0, 0, 0, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+/* ===== 特色下载选项（MP4/MP3） ===== */
+.bili-download-option-featured {
+  background: linear-gradient(135deg, rgba(0, 161, 214, 0.08) 0%, rgba(0, 136, 204, 0.12) 100%);
+  border: 1px solid rgba(0, 161, 214, 0.2);
+}
+
+.bili-download-option-featured:hover {
+  background: linear-gradient(135deg, rgba(0, 161, 214, 0.12) 0%, rgba(0, 136, 204, 0.18) 100%);
+  box-shadow:
+    0 4px 16px rgba(0, 161, 214, 0.15),
+    0 2px 8px rgba(0, 0, 0, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+.bili-download-option-featured .bili-download-option-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.bili-download-option-featured .bili-download-option-label svg {
+  stroke: #00a1d6;
+}
+
+.bili-download-option-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.bili-download-option-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #1a1a1a;
+}
+
+.bili-download-option-desc {
+  font-size: 12px;
+  color: #888;
+  font-weight: 500;
+}
+
+/* ===== 下载按钮（选项内） ===== */
+.bili-download-option-btn {
+  padding: 8px 18px;
+  background: linear-gradient(135deg, #00a1d6, #0088cc);
+  color: #fff;
+  border: none;
+  border-radius: 100px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+/* 主要下载按钮（MP4/MP3） */
+.bili-download-option-btn-primary {
+  padding: 10px 24px;
+  background: linear-gradient(135deg, #00a1d6, #0077b6);
+  box-shadow: 0 4px 12px rgba(0, 161, 214, 0.3);
+}
+
+.bili-download-option-btn-primary:hover {
+  box-shadow: 0 6px 20px rgba(0, 161, 214, 0.45);
+}
+
+.bili-download-option-btn::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 50%;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.3) 0%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  border-radius: 100px 100px 0 0;
+}
+
+.bili-download-option-btn:hover {
+  background: linear-gradient(135deg, #00b5e6, #0099dd);
+  transform: scale(1.05);
+  box-shadow: 0 4px 16px rgba(0, 161, 214, 0.4);
+}
+
+.bili-download-option-btn:active {
+  transform: scale(0.95);
+}
+
+.bili-download-option-btn:disabled {
+  background: rgba(0, 0, 0, 0.1);
+  color: #999;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+/* ===== 进度提示 ===== */
+.bili-download-progress {
+  padding: 14px 18px;
+  background: rgba(0, 161, 214, 0.1);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-radius: 14px;
+  border: 1px solid rgba(0, 161, 214, 0.2);
+  margin-top: 16px;
+  font-size: 13px;
+  color: #0088cc;
+  font-weight: 500;
+  display: none;
+  animation: progressSlideIn 0.3s ease;
+}
+
+.bili-download-progress-content {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.bili-download-progress-bar {
+  width: 100%;
+  height: 6px;
+  background: rgba(0, 161, 214, 0.15);
+  border-radius: 3px;
+  overflow: hidden;
+  margin-top: 8px;
+}
+
+.bili-download-progress-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #00a1d6, #0088cc);
+  border-radius: 3px;
+  transition: width 0.3s ease;
+}
+
+.bili-download-progress-percent {
+  display: block;
+  text-align: right;
+  font-size: 12px;
+  margin-top: 4px;
+  opacity: 0.8;
+}
+
+@keyframes progressSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.bili-download-progress.show {
+  display: block;
+}
+
+.bili-download-progress.success {
+  background: rgba(82, 196, 26, 0.1);
+  border-color: rgba(82, 196, 26, 0.2);
+  color: #52c41a;
+}
+
+.bili-download-progress.success .bili-download-progress-content {
+  margin-bottom: 0;
+}
+
+.bili-download-progress.error {
+  background: rgba(255, 77, 79, 0.1);
+  border-color: rgba(255, 77, 79, 0.2);
+  color: #ff4d4f;
+}
+
+.bili-download-progress.error .bili-download-progress-content {
+  margin-bottom: 0;
+}
+
+/* 加载动画 */
+.bili-download-spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ===== 暗色模式适配 ===== */
+@media (prefers-color-scheme: dark) {
+  .bili-download-btn {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.15);
+  }
+
+  .bili-download-panel {
+    background: rgba(30, 30, 30, 0.8);
+    border-color: rgba(255, 255, 255, 0.1);
+  }
+
+  .bili-download-panel-header h3 {
+    color: #fff;
+    text-shadow: none;
+  }
+
+  .bili-download-panel-title {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(255, 255, 255, 0.08);
+    color: #ccc;
+  }
+
+  .bili-download-option {
+    background: rgba(255, 255, 255, 0.06);
+    border-color: rgba(255, 255, 255, 0.1);
+  }
+
+  .bili-download-option-label {
+    color: #fff;
+  }
+
+  .bili-download-option-desc {
+    color: #999;
+  }
+
+  .bili-download-section-title {
+    color: #666;
+  }
+}

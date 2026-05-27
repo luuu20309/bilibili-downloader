@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>生成图标</title>
+</head>
+<body>
+  <h1>B站视频下载器图标生成器</h1>
+  <p>请在浏览器中打开此文件，然后右键点击下方图片选择"图片另存为"保存图标</p>
+
+  <h2>16x16</h2>
+  <canvas id="c16" width="16" height="16"></canvas>
+  <br><a id="d16" download="icon16.png">下载 16x16</a>
+
+  <h2>48x48</h2>
+  <canvas id="c48" width="48" height="48"></canvas>
+  <br><a id="d48" download="icon48.png">下载 48x48</a>
+
+  <h2>128x128</h2>
+  <canvas id="c128" width="128" height="128"></canvas>
+  <br><a id="d128" download="icon128.png">下载 128x128</a>
+
+  <script>
+    function drawIcon(canvas) {
+      const ctx = canvas.getContext('2d');
+      const size = canvas.width;
+      const scale = size / 128;
+
+      // 背景
+      ctx.fillStyle = '#00A1D6';
+      ctx.beginPath();
+      ctx.roundRect(0, 0, size, size, 24 * scale);
+      ctx.fill();
+
+      // 下载箭头
+      ctx.strokeStyle = 'white';
+      ctx.fillStyle = 'white';
+      ctx.lineWidth = 6 * scale;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      // 竖线
+      ctx.beginPath();
+      ctx.moveTo(64 * scale, 30 * scale);
+      ctx.lineTo(64 * scale, 75 * scale);
+      ctx.stroke();
+
+      // 箭头
+      ctx.beginPath();
+      ctx.moveTo(44 * scale, 60 * scale);
+      ctx.lineTo(64 * scale, 80 * scale);
+      ctx.lineTo(84 * scale, 60 * scale);
+      ctx.stroke();
+
+      // 横线（底部）
+      ctx.beginPath();
+      ctx.moveTo(34 * scale, 95 * scale);
+      ctx.lineTo(94 * scale, 95 * scale);
+      ctx.stroke();
+    }
+
+    // 生成图标
+    ['16', '48', '128'].forEach(size => {
+      const canvas = document.getElementById('c' + size);
+      drawIcon(canvas);
+      const link = document.getElementById('d' + size);
+      link.href = canvas.toDataURL('image/png');
+    });
+  </script>
+</body>
+</html>
